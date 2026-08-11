@@ -1,0 +1,18 @@
+# Databricks
+.databricks/
+*.egg-info/
+
+# Python
+__pycache__/
+*.pyc
+
+# Conda
+.conda/
+envs/
+
+# Environment & secrets
+.env
+*.pem
+
+# IDE
+.idea/
