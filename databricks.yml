@@ -1,0 +1,53 @@
+# databricks.yml
+
+# This is a Databricks asset bundle definition for wanderbricks-pipeline.
+
+# The Databricks extension requires databricks.yml configuration file.
+
+# See https://docs.databricks.com/dev-tools/bundles/index.html for documentation.
+
+  
+
+bundle:
+  name: wanderbricks_pipeline
+
+sync:
+  exclude:
+    - .venv/**
+    - .git/**
+    - .pytest_cache/**
+
+variables:
+  catalog:
+    description: wanderbricks_training
+    default: samples
+  schema:
+    description: Target schema
+    default: wanderbricks
+
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://dbc-7f54b551-426c.cloud.databricks.com
+
+ 
+resources:
+  jobs:
+    wanderbricks_etl:
+      name: "wanderbricks-etl-${bundle.target}"
+      performance_target: STANDARD
+      environments:
+      - environment_key: Default
+        spec:
+          environment_version: "3"
+
+
+      tasks:
+        - task_key: run_pipeline
+          description: "Bronze → Silver → Gold DataFrame pipeline for Wanderbricks."
+          environment_key: Default
+          spark_python_task:
+            python_file: ./src/pipelines/run_pipeline.py
