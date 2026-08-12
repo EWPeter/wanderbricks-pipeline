@@ -11,6 +11,10 @@ envs/
 # Environment & secrets
 .env
 *.pem
+.venv/
+__pycache__/
+.pytest_cache/
 
 # IDE
 .idea/
+
