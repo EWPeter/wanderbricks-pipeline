@@ -1,0 +1,50 @@
+# .github/workflows/ci.yml
+
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -l {0}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Miniconda
+        uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          activate-environment: wanderbricks-py312
+          environment-file: environment.yml
+          auto-activate-base: false
+      
+      - name: Set up Databricks CLI
+        uses: databricks/setup-cli@main
+
+      - name: Show conda info
+        run: |
+          conda info
+          conda list
+
+      - name: Lint with ruff
+        run: ruff check src/ tests/
+
+      - name: Run unit tests
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+          DATABRICKS_SERVERLESS_COMPUTE_ID: "auto"
+        run: pytest tests/unit/ -v --cov=src --cov-report=term-missing
+
+      - name: Validate DAB bundle (Lakeflow Job definition)
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+        run: databricks bundle validate --target dev
